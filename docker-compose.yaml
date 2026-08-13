@@ -10,21 +10,27 @@ services:
             - WEB_DOCUMENT_ROOT=/app/public
         restart: unless-stopped
         depends_on:
-            -   mysql
-            - rabbitmq
-            - redis
+            mysql:
+                condition: service_healthy
+            rabbitmq:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
 
     queue:
         image: webdevops/php-nginx:8.3
         working_dir: /app
         volumes:
             - '.:/app'
-        restart: unless-stopped
+        restart: always
         entrypoint: ["php", "artisan", "queue:work", "--queue=card,default"]
         depends_on:
-            - mysql
-            - rabbitmq
-            - redis
+            mysql:
+                condition: service_healthy
+            rabbitmq:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
 
     mysql:
         image: mysql:8.0
@@ -32,23 +38,43 @@ services:
             - "3306:3306"
         volumes:
             - "mysql-data:/var/lib/mysql"
+        restart: unless-stopped
         environment:
             - MYSQL_USER=${DB_USERNAME}
             - MYSQL_PASSWORD=${DB_PASSWORD}
             - MYSQL_DATABASE=${DB_DATABASE}
             - MYSQL_ROOT_PASSWORD=${DB_PASSWORD}
+        healthcheck:
+            test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD}" ]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+            start_period: 30s
 
     rabbitmq:
         image: rabbitmq:4-management-alpine
         ports:
             - "15672:15672"
         restart: unless-stopped
+        healthcheck:
+            test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+            start_period: 20s
 
     redis:
         image: redis
         hostname: redis
         ports:
             - "6379:6379"
+        restart: unless-stopped
+        healthcheck:
+            test: [ "CMD", "redis-cli", "ping" ]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+            start_period: 10s
 
 volumes:
     mysql-data:
