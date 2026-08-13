@@ -1,0 +1,55 @@
+services:
+    app:
+        image: webdevops/php-nginx:8.4
+        working_dir: /app
+        ports:
+            - "80:80"
+        volumes:
+            - '.:/app'
+        environment:
+            - WEB_DOCUMENT_ROOT=/app/public
+        restart: unless-stopped
+        depends_on:
+            -   mysql
+            - rabbitmq
+            - redis
+
+    queue:
+        image: webdevops/php-nginx:8.3
+        working_dir: /app
+        volumes:
+            - '.:/app'
+        restart: unless-stopped
+        entrypoint: ["php", "artisan", "queue:work", "--queue=card,default"]
+        depends_on:
+            - mysql
+            - rabbitmq
+            - redis
+
+    mysql:
+        image: mysql:8.0
+        ports:
+            - "3306:3306"
+        volumes:
+            - "mysql-data:/var/lib/mysql"
+        environment:
+            - MYSQL_USER=${DB_USERNAME}
+            - MYSQL_PASSWORD=${DB_PASSWORD}
+            - MYSQL_DATABASE=${DB_DATABASE}
+            - MYSQL_ROOT_PASSWORD=${DB_PASSWORD}
+
+    rabbitmq:
+        image: rabbitmq:4-management-alpine
+        ports:
+            - "15672:15672"
+        restart: unless-stopped
+
+    redis:
+        image: redis
+        hostname: redis
+        ports:
+            - "6379:6379"
+
+volumes:
+    mysql-data:
+    redis-data:
