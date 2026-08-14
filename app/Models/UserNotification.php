@@ -2,29 +2,20 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class UserNotification extends Model
 {
+    use HasUlids;
+
     protected $fillable = [
         'notification_id',
         'user_id',
         'provider_id',
         'sent',
     ];
-
-    public $incrementing = false;
-
-    protected $keyType = 'string';
-
-    protected function casts(): array
-    {
-        return [
-            'sent' => 'boolean',
-        ];
-    }
 
     public function notification(): BelongsTo
     {
@@ -39,5 +30,12 @@ class UserNotification extends Model
     public function provider(): BelongsTo
     {
         return $this->belongsTo(Provider::class);
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'sent' => 'boolean',
+        ];
     }
 }

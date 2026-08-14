@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Provider extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'name',
         'channel_id',
