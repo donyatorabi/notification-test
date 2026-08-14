@@ -11,6 +11,7 @@ use App\Models\Notification;
 use App\Repositories\NotificationRepositoryInterface;
 use App\Repositories\ProviderRepositoryInterface;
 use App\Repositories\UserNotificationRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 
@@ -51,6 +52,16 @@ class NotificationService
 
             return $notification;
         });
+    }
+
+    public function listNotifications(array $filters): LengthAwarePaginator
+    {
+        return $this->notificationRepository->paginate($filters);
+    }
+
+    public function getNotification(int $id): Notification
+    {
+        return $this->notificationRepository->findWithRecipients($id);
     }
 
     public function sendNotification(SendNotificationDTO $data): Notification

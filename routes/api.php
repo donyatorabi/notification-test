@@ -3,5 +3,7 @@
 use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/notifications', [NotificationController::class, 'index']);
 Route::post('/notifications', [NotificationController::class, 'store']);
+Route::get('/notifications/{id}', [NotificationController::class, 'show']);
 Route::post('/notifications/{id}/send', [NotificationController::class, 'send']);
