@@ -13,8 +13,6 @@ class ChannelNotificationDispatcher
 {
     public function dispatch(UserNotification $userNotification): void
     {
-        $userNotification->loadMissing('provider.channel');
-
         $channel = $userNotification->provider?->channel;
 
         if ($channel === null) {

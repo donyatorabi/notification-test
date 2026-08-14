@@ -5,8 +5,6 @@ namespace App\Enums;
 trait BaseEnumTrait
 {
     /**
-     * Get all enum cases.
-     *
      * @return array<int, static>
      */
     public static function casesArray(): array
@@ -15,8 +13,6 @@ trait BaseEnumTrait
     }
 
     /**
-     * Get all enum values.
-     *
      * @return array<int, string|int>
      */
     public static function values(): array
@@ -25,8 +21,6 @@ trait BaseEnumTrait
     }
 
     /**
-     * Get all enum case names.
-     *
      * @return array<int, string>
      */
     public static function names(): array
@@ -35,8 +29,6 @@ trait BaseEnumTrait
     }
 
     /**
-     * Get an associative array of name => value.
-     *
      * @return array<string, string|int>
      */
     public static function toArray(): array
@@ -47,25 +39,16 @@ trait BaseEnumTrait
         );
     }
 
-    /**
-     * Check if a value exists in the enum.
-     */
     public static function hasValue(string|int $value): bool
     {
         return in_array($value, static::values(), true);
     }
 
-    /**
-     * Check if a case name exists.
-     */
     public static function hasName(string $name): bool
     {
         return array_key_exists($name, static::toArray());
     }
 
-    /**
-     * Get enum case by value.
-     */
     public static function fromValue(string|int $value): ?static
     {
         return static::tryFrom($value);

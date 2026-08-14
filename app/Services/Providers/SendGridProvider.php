@@ -1,16 +1,20 @@
 <?php
 
-namespace App\Services\Channels;
+namespace App\Services\Providers;
 
+use App\Enums\ProviderTypeEnum;
 use App\Models\UserNotification;
 use Illuminate\Support\Facades\Mail;
 
-class EmailChannelSender implements ChannelSenderInterface
+class SendGridProvider implements ProviderInterface
 {
+    public function type(): ProviderTypeEnum
+    {
+        return ProviderTypeEnum::SENDGRID;
+    }
+
     public function send(UserNotification $userNotification): void
     {
-        $userNotification->loadMissing(['user', 'notification']);
-
         Mail::raw($userNotification->notification->content, function ($message) use ($userNotification) {
             $message
                 ->to($userNotification->user->email)

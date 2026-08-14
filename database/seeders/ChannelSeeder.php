@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\ChannelTypeEnum;
 use App\Models\Channel;
 use Illuminate\Database\Seeder;
 
@@ -9,10 +10,8 @@ class ChannelSeeder extends Seeder
 {
     public function run(): void
     {
-        Channel::insert([
-            ['name' => 'SMS'],
-            ['name' => 'Email'],
-            ['name' => 'Push'],
-        ]);
+        foreach (ChannelTypeEnum::cases() as $channel) {
+            Channel::query()->firstOrCreate(['name' => $channel->value]);
+        }
     }
 }

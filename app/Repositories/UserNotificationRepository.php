@@ -39,8 +39,15 @@ class UserNotificationRepository implements UserNotificationRepositoryInterface
         return UserNotification::query()
             ->whereIn('id', $ids)
             ->where('status', UserNotificationStatusEnum::DRAFT)
-            ->with('provider.channel')
+            ->with(['user', 'notification', 'provider.channel'])
             ->get();
+    }
+
+    public function findWithSendRelations(string $id): UserNotification
+    {
+        return UserNotification::query()
+            ->with(['user', 'notification', 'provider.channel'])
+            ->findOrFail($id);
     }
 
     public function markDispatchedByIds(array $ids): int

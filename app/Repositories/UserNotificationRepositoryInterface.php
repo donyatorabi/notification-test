@@ -16,5 +16,7 @@ interface UserNotificationRepositoryInterface
 
     public function getDraftWithProviderByIds(array $ids): Collection;
 
+    public function findWithSendRelations(string $id): UserNotification;
+
     public function markDispatchedByIds(array $ids): int;
 }
