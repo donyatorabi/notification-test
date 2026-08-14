@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreNotificationRequest extends FormRequest
@@ -25,6 +24,7 @@ class StoreNotificationRequest extends FormRequest
                 'required',
                 'integer',
                 'exists:channels,id',
+                'exists:providers,channel_id',
             ],
 
             'content' => [

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\NotificationStatusEnum;
 use App\Enums\UserNotificationStatusEnum;
 use App\Models\Channel;
+use App\Models\Provider;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -17,6 +18,7 @@ class StoreNotificationTest extends TestCase
     {
         $user = User::factory()->create();
         $channel = Channel::factory()->create();
+        $provider = Provider::factory()->create(['channel_id' => $channel->id]);
 
         $response = $this->postJson('/api/notifications', [
             'user_id' => $user->id,
@@ -33,7 +35,7 @@ class StoreNotificationTest extends TestCase
 
         $this->assertDatabaseHas('user_notifications', [
             'user_id' => $user->id,
-            'provider_id' => null,
+            'provider_id' => $provider->id,
             'status' => UserNotificationStatusEnum::DRAFT->value,
         ]);
     }
@@ -41,6 +43,7 @@ class StoreNotificationTest extends TestCase
     public function test_user_id_is_required(): void
     {
         $channel = Channel::factory()->create();
+        Provider::factory()->create(['channel_id' => $channel->id]);
 
         $response = $this->postJson('/api/notifications', [
             'preferred_type' => $channel->id,
@@ -55,6 +58,7 @@ class StoreNotificationTest extends TestCase
     public function test_user_must_exist(): void
     {
         $channel = Channel::factory()->create();
+        Provider::factory()->create(['channel_id' => $channel->id]);
 
         $response = $this->postJson('/api/notifications', [
             'user_id' => 999999,
@@ -86,6 +90,7 @@ class StoreNotificationTest extends TestCase
     {
         $user = User::factory()->create();
         $channel = Channel::factory()->create();
+        Provider::factory()->create(['channel_id' => $channel->id]);
 
         $response = $this->postJson('/api/notifications', [
             'user_id' => $user->id,

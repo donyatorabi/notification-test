@@ -6,9 +6,9 @@ use App\DTOs\CreateNotificationDTO;
 use App\DTOs\SendNotificationDTO;
 use App\Enums\NotificationStatusEnum;
 use App\Enums\UserNotificationStatusEnum;
-use App\Events\SmsNotificationPrepared;
 use App\Models\Notification;
 use App\Repositories\NotificationRepositoryInterface;
+use App\Repositories\ProviderRepositoryInterface;
 use App\Repositories\UserNotificationRepositoryInterface;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +18,8 @@ class NotificationService
     public function __construct(
         private readonly NotificationRepositoryInterface $notificationRepository,
         private readonly UserNotificationRepositoryInterface $userNotificationRepository,
+        private readonly ProviderRepositoryInterface $providerRepository,
+        private readonly ChannelNotificationDispatcher $channelNotificationDispatcher,
     ) {}
 
     public function createNotification(CreateNotificationDTO $data)
@@ -31,7 +33,7 @@ class NotificationService
             $this->userNotificationRepository->create([
                 'notification_id' => $notification->id,
                 'user_id' => $data->userId,
-                'provider_id' => null,
+                'provider_id' => $this->providerRepository->findFirstByChannelId($data->preferredType)?->id,
                 'status' => UserNotificationStatusEnum::DRAFT,
             ]);
 
@@ -59,10 +61,12 @@ class NotificationService
                 'status' => UserNotificationStatusEnum::DRAFT,
             ]);
 
-            return $notification->fresh();
+            return $notification->fresh(['userNotifications.provider.channel']);
         });
 
-        SmsNotificationPrepared::dispatch($notification);
+        foreach ($notification->userNotifications as $userNotification) {
+            $this->channelNotificationDispatcher->dispatch($userNotification);
+        }
 
         return $notification;
     }

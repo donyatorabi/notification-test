@@ -2,7 +2,7 @@
 
 namespace App\Events;
 
-use App\Models\Notification;
+use App\Models\UserNotification;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
@@ -11,5 +11,5 @@ class SmsNotificationPrepared
     use Dispatchable;
     use SerializesModels;
 
-    public function __construct(public readonly Notification $notification) {}
+    public function __construct(public readonly UserNotification $userNotification) {}
 }
