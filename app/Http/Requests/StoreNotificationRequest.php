@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\NotificationPriorityEnum;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreNotificationRequest extends FormRequest
 {
@@ -31,6 +33,25 @@ class StoreNotificationRequest extends FormRequest
                 'required',
                 'string',
             ],
+
+            'priority' => [
+                'sometimes',
+                Rule::enum(NotificationPriorityEnum::class),
+            ],
+
+            'idempotency_key' => [
+                'sometimes',
+                'nullable',
+                'string',
+                'max:255',
+            ],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if ($this->input('idempotency_key') === '') {
+            $this->merge(['idempotency_key' => null]);
+        }
     }
 }

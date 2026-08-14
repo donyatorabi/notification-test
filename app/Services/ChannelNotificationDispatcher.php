@@ -19,6 +19,8 @@ class ChannelNotificationDispatcher
             throw new InvalidArgumentException('User notification is missing a provider channel.');
         }
 
+        $userNotification->loadMissing('notification');
+
         $channelType = ChannelTypeEnum::fromName($channel->name);
 
         match ($channelType) {

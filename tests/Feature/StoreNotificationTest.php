@@ -31,6 +31,7 @@ class StoreNotificationTest extends TestCase
         $this->assertDatabaseHas('notifications', [
             'content' => 'Hello world',
             'status' => NotificationStatusEnum::DRAFT->value,
+            'priority' => 'normal',
         ]);
 
         $this->assertDatabaseHas('user_notifications', [
@@ -100,5 +101,63 @@ class StoreNotificationTest extends TestCase
         $response
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['content']);
+    }
+
+    public function test_otp_notification_is_stored_with_otp_priority(): void
+    {
+        $user = User::factory()->create();
+        $channel = Channel::factory()->create();
+        Provider::factory()->create(['channel_id' => $channel->id]);
+
+        $this->postJson('/api/notifications', [
+            'user_id' => $user->id,
+            'preferred_type' => $channel->id,
+            'content' => 'Your code is 4821',
+            'priority' => 'otp',
+            'idempotency_key' => 'login-otp-'.$user->id,
+        ])->assertCreated();
+
+        $this->assertDatabaseHas('notifications', [
+            'content' => 'Your code is 4821',
+            'priority' => 'otp',
+            'idempotency_key' => 'login-otp-'.$user->id,
+        ]);
+    }
+
+    public function test_repeating_the_same_idempotency_key_does_not_create_another_row(): void
+    {
+        $user = User::factory()->create();
+        $channel = Channel::factory()->create();
+        Provider::factory()->create(['channel_id' => $channel->id]);
+
+        $payload = [
+            'user_id' => $user->id,
+            'preferred_type' => $channel->id,
+            'content' => 'Your code is 4821',
+            'priority' => 'otp',
+            'idempotency_key' => 'login-otp-'.$user->id,
+        ];
+
+        $this->postJson('/api/notifications', $payload)->assertCreated();
+        $this->postJson('/api/notifications', $payload)->assertCreated();
+
+        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseCount('user_notifications', 1);
+    }
+
+    public function test_priority_must_be_normal_or_otp(): void
+    {
+        $user = User::factory()->create();
+        $channel = Channel::factory()->create();
+        Provider::factory()->create(['channel_id' => $channel->id]);
+
+        $this->postJson('/api/notifications', [
+            'user_id' => $user->id,
+            'preferred_type' => $channel->id,
+            'content' => 'Hello world',
+            'priority' => 'urgent',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['priority']);
     }
 }

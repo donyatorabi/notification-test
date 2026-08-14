@@ -10,5 +10,7 @@ interface NotificationRepositoryInterface
 
     public function findById(int $id): ?Notification;
 
+    public function findByCondition(array $condition): ?Notification;
+
     public function update(array $data, array $criteria): int;
 }

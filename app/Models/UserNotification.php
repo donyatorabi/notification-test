@@ -16,12 +16,14 @@ class UserNotification extends Model
         'user_id',
         'provider_id',
         'status',
+        'sent_at',
     ];
 
     protected function casts(): array
     {
         return [
             'status' => UserNotificationStatusEnum::class,
+            'sent_at' => 'datetime',
         ];
     }
 

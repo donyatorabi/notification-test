@@ -19,4 +19,6 @@ interface UserNotificationRepositoryInterface
     public function findWithSendRelations(string $id): UserNotification;
 
     public function markDispatchedByIds(array $ids): int;
+
+    public function markSent(string $id): bool;
 }

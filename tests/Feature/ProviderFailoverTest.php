@@ -45,6 +45,19 @@ class ProviderFailoverTest extends TestCase
         $this->assertSame(UserNotificationStatusEnum::SENT, $userNotification->fresh()->status);
     }
 
+    public function test_it_does_not_send_again_after_a_successful_send(): void
+    {
+        [$userNotification, $primary] = $this->makeUserNotificationWithProviders();
+        $providers = $this->fakeProviders();
+        $processor = app(ProcessPreparedNotification::class);
+
+        $processor->handle($userNotification);
+        $processor->handle($userNotification);
+
+        $this->assertSame([$primary->id], $providers->attempts);
+        $this->assertNotNull($userNotification->fresh()->sent_at);
+    }
+
     public function test_it_does_not_use_providers_from_another_channel(): void
     {
         [$userNotification, $primary, $fallback] = $this->makeUserNotificationWithProviders();

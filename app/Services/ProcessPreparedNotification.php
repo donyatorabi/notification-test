@@ -12,6 +12,7 @@ use App\Services\Channels\Handlers\ProviderHandlerInterface;
 use App\Services\Channels\Handlers\ProviderSendHandler;
 use App\Services\Providers\ProviderRegistry;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 class ProcessPreparedNotification
 {
@@ -23,17 +24,33 @@ class ProcessPreparedNotification
 
     public function handle(UserNotification $userNotification): void
     {
-        $userNotification = $this->userNotificationRepository->findWithSendRelations($userNotification->id);
+        $lock = Cache::lock('user-notification-send:'.$userNotification->id, 120);
 
-        $this->transition($userNotification, UserNotificationStatusEnum::PREPARED_FOR_SENT);
-
-        $sent = $this->chain($userNotification)->handle($userNotification);
-
-        if (! $sent) {
-            throw new ProviderSendFailedException('All providers failed to send the notification.');
+        if (! $lock->get()) {
+            return;
         }
 
-        $this->transition($userNotification, UserNotificationStatusEnum::SENT);
+        try {
+            $userNotification = $this->userNotificationRepository->findWithSendRelations($userNotification->id);
+
+            if ($this->alreadySent($userNotification)) {
+                return;
+            }
+
+            $this->transition($userNotification, UserNotificationStatusEnum::PREPARED_FOR_SENT);
+
+            $sent = $this->chain($userNotification)->handle($userNotification);
+
+            if (! $sent) {
+                throw new ProviderSendFailedException('All providers failed to send the notification.');
+            }
+
+            $this->userNotificationRepository->markSent($userNotification->id);
+            $userNotification->status = UserNotificationStatusEnum::SENT;
+            $userNotification->sent_at = now();
+        } finally {
+            $lock->release();
+        }
     }
 
     private function chain(UserNotification $userNotification): ProviderHandlerInterface
@@ -92,6 +109,12 @@ class ProcessPreparedNotification
         return $providers
             ->sortBy(fn (Provider $provider) => $provider->id === $assignedProviderId ? 0 : 1)
             ->values();
+    }
+
+    private function alreadySent(UserNotification $userNotification): bool
+    {
+        return $userNotification->sent_at !== null
+            || $userNotification->status === UserNotificationStatusEnum::SENT;
     }
 
     private function transition(UserNotification $userNotification, UserNotificationStatusEnum $status): void

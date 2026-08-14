@@ -17,9 +17,11 @@ use App\Models\Notification;
 use App\Models\Provider;
 use App\Models\User;
 use App\Models\UserNotification;
+use Illuminate\Events\CallQueuedListener;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class SendNotificationTest extends TestCase
@@ -38,7 +40,61 @@ class SendNotificationTest extends TestCase
         $this->postJson("/api/notifications/{$notification->id}/send")->assertOk();
 
         Bus::assertDispatched(SendNotificationJob::class, function (SendNotificationJob $job) use ($notification) {
-            return $job->notificationId === $notification->id;
+            return $job->notificationId === $notification->id
+                && $job->queue === config('notification.queues.default');
+        });
+    }
+
+    public function test_otp_send_job_goes_on_the_otp_queue(): void
+    {
+        Bus::fake([
+            SendNotificationJob::class,
+            ProcessUserNotificationChunk::class,
+        ]);
+
+        $notification = $this->storeNotification(Channel::factory()->sms()->create(), [
+            'priority' => 'otp',
+        ]);
+
+        $this->postJson("/api/notifications/{$notification->id}/send")->assertOk();
+
+        Bus::assertDispatched(SendNotificationJob::class, function (SendNotificationJob $job) {
+            return $job->queue === config('notification.queues.otp');
+        });
+    }
+
+    public function test_otp_chunk_jobs_stay_on_the_otp_queue(): void
+    {
+        Bus::fake([ProcessUserNotificationChunk::class]);
+
+        $notification = $this->storeNotification(Channel::factory()->sms()->create(), [
+            'priority' => 'otp',
+        ]);
+
+        $this->postJson("/api/notifications/{$notification->id}/send")->assertOk();
+
+        Bus::assertDispatched(ProcessUserNotificationChunk::class, function (ProcessUserNotificationChunk $job) {
+            return $job->queue === config('notification.queues.otp');
+        });
+    }
+
+    public function test_otp_sms_listener_is_queued_on_otp(): void
+    {
+        Queue::fake();
+
+        $notification = $this->storeNotification(Channel::factory()->sms()->create(), [
+            'priority' => 'otp',
+        ]);
+
+        $userNotification = UserNotification::query()
+            ->where('notification_id', $notification->id)
+            ->with(['notification', 'provider.channel'])
+            ->firstOrFail();
+
+        SmsNotificationPrepared::dispatch($userNotification);
+
+        Queue::assertPushedOn(config('notification.queues.otp'), CallQueuedListener::class, function (CallQueuedListener $job) {
+            return $job->class === SendSmsNotification::class;
         });
     }
 
@@ -210,7 +266,7 @@ class SendNotificationTest extends TestCase
         Event::assertDispatchedTimes(SmsNotificationPrepared::class, 1);
     }
 
-    private function storeNotification(Channel $channel): Notification
+    private function storeNotification(Channel $channel, array $extra = []): Notification
     {
         if (! Provider::query()->where('channel_id', $channel->id)->exists()) {
             Provider::factory()->create(['channel_id' => $channel->id]);
@@ -218,12 +274,12 @@ class SendNotificationTest extends TestCase
 
         $user = User::factory()->create();
 
-        $this->postJson('/api/notifications', [
+        $this->postJson('/api/notifications', array_merge([
             'user_id' => $user->id,
             'preferred_type' => $channel->id,
             'content' => 'Hello world',
-        ])->assertCreated();
+        ], $extra))->assertCreated();
 
-        return Notification::query()->firstOrFail();
+        return Notification::query()->latest('id')->firstOrFail();
     }
 }

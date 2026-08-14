@@ -24,10 +24,22 @@ class NotificationService
 
     public function createNotification(CreateNotificationDTO $data)
     {
+        if ($data->idempotencyKey) {
+            $existing = $this->notificationRepository->findByCondition([
+                'idempotency_key' => $data->idempotencyKey,
+            ]);
+
+            if ($existing) {
+                return $existing;
+            }
+        }
+
         return DB::transaction(function () use ($data) {
             $notification = $this->notificationRepository->create([
                 'content' => $data->content,
                 'status' => NotificationStatusEnum::DRAFT,
+                'priority' => $data->priority,
+                'idempotency_key' => $data->idempotencyKey,
             ]);
 
             $this->userNotificationRepository->create([
@@ -57,7 +69,8 @@ class NotificationService
             return $notification->fresh();
         });
 
-        SendNotificationJob::dispatch($notification->id);
+        SendNotificationJob::dispatch($notification->id)
+            ->onQueue($notification->queue());
 
         return $notification;
     }

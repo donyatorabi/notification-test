@@ -57,4 +57,15 @@ class UserNotificationRepository implements UserNotificationRepositoryInterface
             ->where('status', UserNotificationStatusEnum::DRAFT)
             ->update(['status' => UserNotificationStatusEnum::DISPATCHED]);
     }
+
+    public function markSent(string $id): bool
+    {
+        return UserNotification::query()
+            ->where('id', $id)
+            ->whereNull('sent_at')
+            ->update([
+                'status' => UserNotificationStatusEnum::SENT,
+                'sent_at' => now(),
+            ]) > 0;
+    }
 }

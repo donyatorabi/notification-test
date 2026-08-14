@@ -16,6 +16,11 @@ class NotificationRepository implements NotificationRepositoryInterface
         return Notification::query()->find($id);
     }
 
+    public function findByCondition(array $condition): ?Notification
+    {
+        return Notification::query()->where($condition)->first();
+    }
+
     public function update(array $data, array $criteria): int
     {
         return Notification::query()->where($criteria)->update($data);
