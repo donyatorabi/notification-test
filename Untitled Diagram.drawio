@@ -1,0 +1,43 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="FMR5C_yja7T3oGWL37tv">
+    <mxGraphModel dx="1698" dy="940" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="qalYPCjKGYTTQPQyWSV2-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Laravel Project" vertex="1">
+          <mxGeometry height="160" width="440" x="10" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="qalYPCjKGYTTQPQyWSV2-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="RabbitMQ" vertex="1">
+          <mxGeometry height="60" width="450" x="480" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="qalYPCjKGYTTQPQyWSV2-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Workers" vertex="1">
+          <mxGeometry height="160" width="140" x="970" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="qalYPCjKGYTTQPQyWSV2-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Workers" vertex="1">
+          <mxGeometry height="160" width="140" x="970" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="qalYPCjKGYTTQPQyWSV2-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Workers" vertex="1">
+          <mxGeometry height="160" width="140" x="970" as="geometry" />
+        </mxCell>
+        <mxCell id="qalYPCjKGYTTQPQyWSV2-6" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="Actor" vertex="1">
+          <mxGeometry height="60" width="30" x="160" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="qalYPCjKGYTTQPQyWSV2-7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Providers A" vertex="1">
+          <mxGeometry height="160" width="390" x="1230" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="qalYPCjKGYTTQPQyWSV2-8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Providers B" vertex="1">
+          <mxGeometry height="160" width="390" x="1230" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="qalYPCjKGYTTQPQyWSV2-9" parent="1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;whiteSpace=wrap;html=1;" value="Queue Work" vertex="1">
+          <mxGeometry height="30" width="80" x="1000" y="540" as="geometry" />
+        </mxCell>
+        <mxCell id="qalYPCjKGYTTQPQyWSV2-10" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Process Providers and Chanels" vertex="1">
+          <mxGeometry height="30" width="250" x="915" y="570" as="geometry" />
+        </mxCell>
+        <mxCell id="qalYPCjKGYTTQPQyWSV2-13" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;" value="" vertex="1">
+          <mxGeometry height="170" width="310" x="500" y="465" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
