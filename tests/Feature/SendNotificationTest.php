@@ -7,6 +7,8 @@ use App\Enums\UserNotificationStatusEnum;
 use App\Events\EmailNotificationPrepared;
 use App\Events\PushNotificationPrepared;
 use App\Events\SmsNotificationPrepared;
+use App\Jobs\ProcessUserNotificationChunk;
+use App\Jobs\SendNotificationJob;
 use App\Listeners\SendEmailNotification;
 use App\Listeners\SendPushNotification;
 use App\Listeners\SendSmsNotification;
@@ -16,12 +18,52 @@ use App\Models\Provider;
 use App\Models\User;
 use App\Models\UserNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 
 class SendNotificationTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_send_dispatches_a_queued_send_job(): void
+    {
+        Bus::fake([
+            SendNotificationJob::class,
+            ProcessUserNotificationChunk::class,
+        ]);
+
+        $notification = $this->storeNotification(Channel::factory()->sms()->create());
+
+        $this->postJson("/api/notifications/{$notification->id}/send")->assertOk();
+
+        Bus::assertDispatched(SendNotificationJob::class, function (SendNotificationJob $job) use ($notification) {
+            return $job->notificationId === $notification->id;
+        });
+    }
+
+    public function test_send_job_queues_user_notifications_in_chunks(): void
+    {
+        Bus::fake([ProcessUserNotificationChunk::class]);
+        config(['notification.send_chunk_size' => 2]);
+
+        $channel = Channel::factory()->sms()->create();
+        $provider = Provider::factory()->create(['channel_id' => $channel->id]);
+        $notification = $this->storeNotification($channel);
+
+        foreach (User::factory()->count(3)->create() as $user) {
+            UserNotification::query()->create([
+                'notification_id' => $notification->id,
+                'user_id' => $user->id,
+                'provider_id' => $provider->id,
+                'status' => UserNotificationStatusEnum::DRAFT,
+            ]);
+        }
+
+        $this->postJson("/api/notifications/{$notification->id}/send")->assertOk();
+
+        Bus::assertDispatched(ProcessUserNotificationChunk::class, 2);
+    }
 
     public function test_sms_notification_dispatches_sms_event(): void
     {

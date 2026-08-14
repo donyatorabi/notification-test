@@ -3,10 +3,18 @@
 namespace App\Repositories;
 
 use App\Models\UserNotification;
+use Closure;
+use Illuminate\Support\Collection;
 
 interface UserNotificationRepositoryInterface
 {
     public function create(array $data): UserNotification;
 
     public function update(array $data, array $criteria): int;
+
+    public function chunkDraftIdsByNotificationId(int $notificationId, int $chunkSize, Closure $callback): void;
+
+    public function getDraftWithProviderByIds(array $ids): Collection;
+
+    public function markDispatchedByIds(array $ids): int;
 }

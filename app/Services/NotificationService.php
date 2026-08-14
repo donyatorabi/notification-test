@@ -6,6 +6,7 @@ use App\DTOs\CreateNotificationDTO;
 use App\DTOs\SendNotificationDTO;
 use App\Enums\NotificationStatusEnum;
 use App\Enums\UserNotificationStatusEnum;
+use App\Jobs\SendNotificationJob;
 use App\Models\Notification;
 use App\Repositories\NotificationRepositoryInterface;
 use App\Repositories\ProviderRepositoryInterface;
@@ -19,7 +20,6 @@ class NotificationService
         private readonly NotificationRepositoryInterface $notificationRepository,
         private readonly UserNotificationRepositoryInterface $userNotificationRepository,
         private readonly ProviderRepositoryInterface $providerRepository,
-        private readonly ChannelNotificationDispatcher $channelNotificationDispatcher,
     ) {}
 
     public function createNotification(CreateNotificationDTO $data)
@@ -54,19 +54,10 @@ class NotificationService
                 'status' => NotificationStatusEnum::SENT,
             ], ['id' => $notification->id]);
 
-            $this->userNotificationRepository->update([
-                'status' => UserNotificationStatusEnum::DISPATCHED,
-            ], [
-                'notification_id' => $notification->id,
-                'status' => UserNotificationStatusEnum::DRAFT,
-            ]);
-
-            return $notification->fresh(['userNotifications.provider.channel']);
+            return $notification->fresh();
         });
 
-        foreach ($notification->userNotifications as $userNotification) {
-            $this->channelNotificationDispatcher->dispatch($userNotification);
-        }
+        SendNotificationJob::dispatch($notification->id);
 
         return $notification;
     }
