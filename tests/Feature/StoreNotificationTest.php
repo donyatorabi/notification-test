@@ -3,13 +3,13 @@
 namespace Tests\Feature;
 
 use App\Enums\NotificationStatusEnum;
+use App\Enums\UserNotificationStatusEnum;
 use App\Models\Channel;
-use App\Models\Provider;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class NotificationTest extends TestCase
+class StoreNotificationTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -34,7 +34,7 @@ class NotificationTest extends TestCase
         $this->assertDatabaseHas('user_notifications', [
             'user_id' => $user->id,
             'provider_id' => null,
-            'sent' => 0,
+            'status' => UserNotificationStatusEnum::DRAFT->value,
         ]);
     }
 

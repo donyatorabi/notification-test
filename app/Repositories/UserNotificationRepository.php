@@ -10,4 +10,9 @@ class UserNotificationRepository implements UserNotificationRepositoryInterface
     {
         return UserNotification::create($data);
     }
+
+    public function update(array $data, array $criteria): int
+    {
+        return UserNotification::query()->where($criteria)->update($data);
+    }
 }

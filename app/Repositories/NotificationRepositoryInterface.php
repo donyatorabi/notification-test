@@ -7,4 +7,8 @@ use App\Models\Notification;
 interface NotificationRepositoryInterface
 {
     public function create(array $data): Notification;
+
+    public function findById(int $id): ?Notification;
+
+    public function update(array $data, array $criteria): int;
 }
